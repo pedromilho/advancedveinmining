@@ -22,9 +22,18 @@ final class AssetRules {
             || tag(item, "Ore") || tag(block.getData(), "Ore") || category(item, "Blocks.Ores");
     }
 
-    private static boolean stone(BlockType block) {
+    private static boolean pickaxeBlock(Item tool, BlockType block) {
         String gather = gatherType(block);
-        if ("rocks".equals(gather) || "volcanicrocks".equals(gather)) return true;
+        if ("rocks".equals(gather) || "volcanicrocks".equals(gather)
+            || "pickaxe".equals(gather) || gather.startsWith("pickaxe_")) return true;
+        if ("metals".equals(gather) || "goblinmetal".equals(gather)) {
+            var itemTool = tool.getTool();
+            if (itemTool == null || itemTool.getSpecs() == null) return false;
+            for (var spec : itemTool.getSpecs()) {
+                if (!spec.isIncorrect() && spec.getPower() > 0 && gather.equalsIgnoreCase(spec.getGatherType())) return true;
+            }
+            return false;
+        }
         // Gravel can share the Rocks catalog category while remaining a soil for mining.
         if (SOILS_GATHER_TYPE.equals(gather)) return false;
         Item item = block.getItem();
@@ -79,7 +88,7 @@ final class AssetRules {
         if (item == null || !settings.blocks().contains(block.getId())) return false;
         var mode = settings.modeFor(item.getId(), defaultMode(item));
         return switch (mode) {
-            case ORES -> ore(block) || (stone(block) && !log(block));
+            case ORES -> ore(block) || (!log(block) && pickaxeBlock(item, block));
             case LOGS -> WOODS_GATHER_TYPE.equals(gatherType(block)) || log(block);
             case DIRT_SAND -> SOILS_GATHER_TYPE.equals(gatherType(block));
             case ALL -> true;

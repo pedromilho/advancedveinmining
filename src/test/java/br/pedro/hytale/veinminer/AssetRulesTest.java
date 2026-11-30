@@ -11,10 +11,12 @@ import java.util.Set;
 public final class AssetRulesTest {
     private static final class Tool extends Item {
         Tool(String id, float woods, float rocks) {
+            this(id, new ItemToolSpec("Woods", woods, 1), new ItemToolSpec("Rocks", rocks, 1));
+        }
+
+        Tool(String id, ItemToolSpec... specs) {
             super(id);
-            tool = new ItemTool(new ItemToolSpec[] {
-                new ItemToolSpec("Woods", woods, 1), new ItemToolSpec("Rocks", rocks, 1)
-            }, 1, null);
+            tool = new ItemTool(specs, 1, null);
         }
     }
     private static final class Gathering extends BlockGathering {
@@ -61,6 +63,7 @@ public final class AssetRulesTest {
             var misleadingLog = new Block("Ore:Tree_Log", "Woods", "Blocks.Ores");
             check(!AssetRules.ore(misleadingLog) && AssetRules.log(misleadingLog), "Wood is never classified as ore due to mod namespace or inherited ore category");
             verifyStoneMining(pick, axe);
+            verifyMetalMining(pick);
             verifySoilMining();
             System.out.println("Asset rules: mod tools, ore/log classification and per-tool restrictions passed.");
         } catch (Throwable failure) {
@@ -98,10 +101,11 @@ public final class AssetRulesTest {
         var stone = new Block("Rock_Stone", "Rocks", "Blocks.Rocks");
         var volcanicBrick = new Block("Rock_Volcanic_Brick", "VolcanicRocks");
         var modStone = new Block("OtherMod:MarbleTiles", "CustomGather", "Blocks.Rocks");
+        var ice = new Block("Rock_Ice_Stalactite_Large", "Pickaxe_Tier0");
         var gravel = new Block("Soil_Gravel", "Soils", "Blocks.Rocks");
-        var settings = new PlayerSettings(Set.of(stone.getId(), volcanicBrick.getId(), modStone.getId(), gravel.getId()),
+        var settings = new PlayerSettings(Set.of(stone.getId(), volcanicBrick.getId(), modStone.getId(), ice.getId(), gravel.getId()),
             Set.of(pick.getId(), axe.getId()), 8, PlayerSettings.Activation.CROUCH);
-        for (var block : java.util.List.of(stone, volcanicBrick, modStone)) {
+        for (var block : java.util.List.of(stone, volcanicBrick, modStone, ice)) {
             check(AssetRules.allows(settings, pick, block), "ORES mode accepts selected stone: " + block.getId());
             check(!AssetRules.allows(settings, axe, block), "LOGS mode rejects stone: " + block.getId());
             check(!AssetRules.ore(block), "Stone stays out of automatic ore selection and Lucky Mining");
@@ -112,6 +116,23 @@ public final class AssetRulesTest {
         var everything = new PlayerSettings(settings.blocks(), settings.tools(), 8, settings.activation(),
             java.util.Map.of(pick.getId(), PlayerSettings.ToolBlockMode.ALL));
         check(AssetRules.allows(everything, pick, stone), "Everything still accepts selected stone");
+    }
+
+    private static void verifyMetalMining(Item pick) {
+        var metal = new Block("Metal_Goblin_Iron_Bars", "Metals");
+        var scrap = new Block("Deco_Scrap_Pile_Shiny", "GoblinMetal");
+        var mithril = new Tool("Tool_Pickaxe_Mithril", new ItemToolSpec("Metals", 0.5f, 1),
+            new ItemToolSpec("GoblinMetal", 0.5f, 1));
+        var iron = new Tool("Tool_Pickaxe_Iron", new ItemToolSpec("Metals", 0.001f, 1) {
+            @Override public boolean isIncorrect() { return true; }
+        }, new ItemToolSpec("GoblinMetal", 0.34f, 1));
+        var settings = new PlayerSettings(Set.of(metal.getId(), scrap.getId()),
+            Set.of(pick.getId(), mithril.getId(), iron.getId()), 8, PlayerSettings.Activation.CROUCH);
+        check(AssetRules.allows(settings, mithril, metal), "ORES accepts selected metal with a matching tool spec");
+        check(!AssetRules.allows(settings, iron, metal) && !AssetRules.allows(settings, pick, metal),
+            "ORES rejects metal when the tool spec is incorrect or absent");
+        check(AssetRules.allows(settings, iron, scrap), "ORES accepts selected GoblinMetal with a matching tool spec");
+        check(!AssetRules.ore(metal) && !AssetRules.ore(scrap), "Metal categories stay out of automatic ore selection");
     }
 
     private static final class DropStack extends com.hypixel.hytale.server.core.inventory.ItemStack {

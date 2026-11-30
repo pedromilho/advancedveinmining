@@ -175,7 +175,7 @@ $C.@Container {
           }
           Label {
             Anchor: (Height: 28);
-            Text: "They do the work, just not properly.";
+            Text: "They do the work, but they are NOT OPTIMIZED.";
             Style: (FontSize: 12, Wrap: true, TextColor: #e9c77b);
           }
           Group {
