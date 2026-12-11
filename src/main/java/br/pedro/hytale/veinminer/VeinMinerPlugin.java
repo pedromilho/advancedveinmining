@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
+import com.hypixel.hytale.server.core.task.TaskRegistry;
 
 public final class VeinMinerPlugin extends JavaPlugin {
     private VeinMiningSystem mining;
@@ -35,7 +36,7 @@ public final class VeinMinerPlugin extends JavaPlugin {
         getEntityStoreRegistry().registerSystem(mining);
         visuals = new MiningVisuals(settings);
         getEntityStoreRegistry().registerSystem(visuals);
-        getCommandRegistry().registerCommand(new SettingsCommand(settings));
+        getCommandRegistry().registerCommand(new SettingsCommand(settings, getTaskRegistry()));
         getLogger().atInfo().log("Advenced Vein Mining %s loaded. Use /veinminer to configure.", getManifest().getVersion());
     }
 
@@ -51,11 +52,13 @@ public final class VeinMinerPlugin extends JavaPlugin {
 
     private static final class SettingsCommand extends AbstractPlayerCommand {
         private final SettingsRepository settings;
+        private final TaskRegistry tasks;
 
-        SettingsCommand(SettingsRepository settings) {
+        SettingsCommand(SettingsRepository settings, TaskRegistry tasks) {
             super("veinminer", "server.advancedVeinMining.commands.settings.description");
             addAliases("advancedveinminer", "advancedveinmining", "veinmining");
             this.settings = settings;
+            this.tasks = tasks;
             requireNoPermission();
             addUsageVariant(new PermissionCommand());
         }
@@ -76,7 +79,7 @@ public final class VeinMinerPlugin extends JavaPlugin {
             }
             Player player = store.getComponent(ref, Player.getComponentType());
             if (player != null) player.getPageManager().openCustomPage(ref, store,
-                new VeinMinerSettingsPage(playerRef, settings));
+                new VeinMinerSettingsPage(playerRef, settings, tasks));
         }
     }
 }

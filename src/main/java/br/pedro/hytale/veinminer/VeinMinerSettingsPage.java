@@ -12,6 +12,7 @@ import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.modules.i18n.I18nModule;
+import com.hypixel.hytale.server.core.task.TaskRegistry;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.Value;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
@@ -35,6 +36,7 @@ public final class VeinMinerSettingsPage extends InteractiveCustomUIPage<VeinMin
     private static final int COLUMNS = 5;
     private record Entry(String id, Item item, String name, String search) {}
     private final SettingsRepository settings;
+    private final TaskRegistry tasks;
     private final UiLanguage language;
     private final Set<String> blocks;
     private final Set<String> tools;
@@ -75,9 +77,10 @@ public final class VeinMinerSettingsPage extends InteractiveCustomUIPage<VeinMin
     private boolean dismissed;
     private String statusKey = "status.pending";
 
-    VeinMinerSettingsPage(PlayerRef playerRef, SettingsRepository settings) {
+    VeinMinerSettingsPage(PlayerRef playerRef, SettingsRepository settings, TaskRegistry tasks) {
         super(playerRef, CustomPageLifetime.CanDismiss, Data.CODEC);
         this.settings = settings;
+        this.tasks = tasks;
         language = UiLanguage.from(playerRef.getLanguage());
         PlayerSettings current = settings.get(playerRef.getUuid());
         blocks = new HashSet<>(current.blocks());
@@ -393,14 +396,14 @@ public final class VeinMinerSettingsPage extends InteractiveCustomUIPage<VeinMin
             search = normalized;
             cancelPendingSearch();
             long revision = searchRevision;
-            pendingSearch = store.getExternalData().getWorld().scheduleAfter(() -> {
+            pendingSearch = tasks.schedule(() -> {
                 if (dismissed || searchRevision != revision || !ref.isValid() || !requireConfigurationAccess()) return;
                 var searchCommands = new UICommandBuilder();
                 var searchEvents = new UIEventBuilder();
                 renderGrid(searchCommands, searchEvents);
                 renderControls(searchCommands, searchEvents);
                 sendUpdate(searchCommands, searchEvents, false);
-            }, 200, TimeUnit.MILLISECONDS);
+            }, 200, TimeUnit.MILLISECONDS, store.getExternalData().getWorld());
             sendUpdate();
             return;
         }

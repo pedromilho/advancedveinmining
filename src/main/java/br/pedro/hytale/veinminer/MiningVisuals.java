@@ -279,6 +279,6 @@ final class MiningVisuals extends TickingSystem<EntityStore> {
         var transform = new Matrix4d().translation(centerX, centerY, centerZ)
             .scale((x + thickness) * scale, (y + thickness) * scale, (z + thickness) * scale);
         player.getPacketHandler().writeNoCache(new DisplayDebug(DebugShape.Cube, Matrix4dUtil.asFloatData(transform),
-            color, lifetime, (byte) DebugUtils.FLAG_NO_WIREFRAME, null, opacity));
+            color, lifetime, (byte) DebugUtils.FLAG_NO_WIREFRAME, null, opacity, null));
     }
 }

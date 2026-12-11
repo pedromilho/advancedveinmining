@@ -4,6 +4,7 @@ import com.hypixel.hytale.server.core.command.system.AbstractCommand;
 import com.hypixel.hytale.server.core.command.system.CommandSender;
 import com.hypixel.hytale.server.core.permissions.PermissionQuery;
 import com.hypixel.hytale.server.core.permissions.PermissionsModule;
+import com.hypixel.hytale.server.core.task.TaskRegistry;
 import java.lang.reflect.Proxy;
 import java.nio.file.Path;
 import java.util.HashSet;
@@ -18,10 +19,10 @@ public final class PermissionsTest {
             var grants = new HashSet<String>();
             var sender = sender(executor, grants);
             var commandClass = Class.forName("br.pedro.hytale.veinminer.VeinMinerPlugin$SettingsCommand");
-            var constructor = commandClass.getDeclaredConstructor(SettingsRepository.class);
+            var constructor = commandClass.getDeclaredConstructor(SettingsRepository.class, TaskRegistry.class);
             constructor.setAccessible(true);
             var repository = new SettingsRepository(Path.of("build", "permissions-test-settings"), warning -> { throw new AssertionError(warning); });
-            var command = (AbstractCommand) constructor.newInstance(repository);
+            var command = (AbstractCommand) constructor.newInstance(repository, null);
             var permissionCommand = command.getVariantByArgCount(3);
             for (String alias : Set.of(command.getName(), "advancedveinminer", "advancedveinmining", "veinmining")) {
                 var resolved = alias.equals(command.getName()) || command.getAliases().contains(alias) ? command : null;

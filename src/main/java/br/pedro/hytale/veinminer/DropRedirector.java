@@ -77,6 +77,13 @@ final class DropRedirector implements ComponentAccessor<EntityStore> {
         redirect(p0);
         return delegate.addEntity(p0, p1);
     }
+    @Override public Ref<EntityStore> addEntity(Holder<EntityStore> holder, AddReason reason, Ref<EntityStore> parent) {
+        redirect(holder);
+        return delegate.addEntity(holder, reason, parent);
+    }
+    @Override public Ref<EntityStore> getParent(Ref<EntityStore> entity) {
+        return delegate.getParent(entity);
+    }
     @Override public Holder<EntityStore> removeEntity(Ref<EntityStore> p0, Holder<EntityStore> p1, RemoveReason p2) {
         return delegate.removeEntity(p0, p1, p2);
     }
