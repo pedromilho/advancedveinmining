@@ -5,7 +5,7 @@
   "Description": "Vein mining with configurable blocks, tools, range and activation for each player.",
   "Authors": [{ "Name": "mil" }],
   "Main": "br.pedro.hytale.veinminer.VeinMinerPlugin",
-  "ServerVersion": "=0.8.2",
+  "ServerVersion": "=0.8.3",
   "Dependencies": {},
   "OptionalDependencies": {"Buuz135:LuckyMining": "*"},
   "DisabledByDefault": false,

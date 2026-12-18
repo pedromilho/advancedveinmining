@@ -1,1 +1,1 @@
-Updated to Hytale 0.8.2.
+Updated to Hytale 0.8.3
